@@ -3,7 +3,8 @@
 
 description="
 What is new:
-Dependencies file update
+Fixed an issue with favourites saving the wrong stream if sorting and hiding had been applied
+Fixed an issue with hiding vod and series not refreshing the lists on return
 "
 
 PLUGINPATH=/usr/lib/enigma2/python/Plugins/Extensions/EStalker
