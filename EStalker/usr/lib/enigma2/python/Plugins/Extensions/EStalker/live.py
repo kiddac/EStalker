@@ -1451,8 +1451,6 @@ class EStalker_Live_Categories(Screen):
 
         current_item = self["main_list"].getCurrent()
         if current_item:
-            current_index = self["main_list"].getIndex()
-
             if not os.path.exists(self.playlists_json):
                 self.playlists_all = []
             else:
@@ -1464,11 +1462,11 @@ class EStalker_Live_Categories(Screen):
                         self.playlists_all = []
 
             # safer: delete by stream id
-            stream_id = current_item[4]
+            stream_id = str(current_item[4])
 
             glob.active_playlist["player_info"]['liverecents'] = [
                 x for x in glob.active_playlist["player_info"]['liverecents']
-                if str(x.get("id")) != str(stream_id)
+                if not isinstance(x, dict) or str(x.get("id", "")) != stream_id
             ]
 
             self.hideEPG()
@@ -1482,7 +1480,10 @@ class EStalker_Live_Categories(Screen):
             with open(self.playlists_json, "w") as f:
                 json.dump(self.playlists_all, f, indent=4)
 
-            del self.list2[current_index]
+            self.list2 = [channel for channel in self.list2 if str(channel[2]) != stream_id]
+            glob.originalChannelList2 = [
+                channel for channel in glob.originalChannelList2 if str(channel[2]) != stream_id
+            ]
             self.buildLists()
 
     def filterChannels(self, result=None):

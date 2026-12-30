@@ -595,17 +595,32 @@ class EStalker_StreamPlayer(
         if glob.adultChannel:
             return
 
-        name = glob.originalChannelList2[glob.currentchannellistindex][1]
-        id = glob.originalChannelList2[glob.currentchannellistindex][2]
-        logo = glob.originalChannelList2[glob.currentchannellistindex][3]
-        xmltv_id = glob.originalChannelList2[glob.currentchannellistindex][4]
-        number = glob.originalChannelList2[glob.currentchannellistindex][5]
-        tv_genre_id = glob.originalChannelList2[glob.currentchannellistindex][6]
-        cmd = glob.originalChannelList2[glob.currentchannellistindex][7]
+        try:
+            id = str(glob.currentchannellist[glob.currentchannellistindex][4])
+            channel = next(
+                (item for item in glob.originalChannelList2 if str(item[2]) == id),
+                None
+            )
+        except (IndexError, TypeError):
+            return
+
+        if not channel:
+            return
+
+        name = channel[1]
+        id = str(channel[2])
+        logo = channel[3]
+        xmltv_id = channel[4]
+        number = channel[5]
+        tv_genre_id = channel[6]
+        cmd = channel[7]
 
         # Remove existing entry if stream_id matches
         recent_entries = glob.active_playlist["player_info"]["liverecents"]
-        recent_entries[:] = [recent for recent in recent_entries if recent["id"] != id]
+        recent_entries[:] = [
+            recent for recent in recent_entries
+            if not isinstance(recent, dict) or str(recent.get("id", "")) != id
+        ]
 
         new_recent = {
             "name": name,
@@ -619,7 +634,7 @@ class EStalker_StreamPlayer(
 
         recent_entries.insert(0, new_recent)
 
-        if len(recent_entries) >= 28:
+        if len(recent_entries) > 28:
             recent_entries.pop()
 
         self.playlists_all = []
